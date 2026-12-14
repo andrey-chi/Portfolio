@@ -64,14 +64,16 @@ almost nothing to **how much** it buys. Size and dealer type drive the amount,
 so the survey stays essential.
 
 ### 3. Delivery platform
-One self-contained HTML file ([`outputs/platform.html`](outputs/platform.html)),
-no server needed. Two modules, as in a real product:
+One HTML file ([`outputs/platform.html`](outputs/platform.html)), no server
+needed: the data is embedded, the map uses Leaflet and OpenStreetMap tiles.
+**[Open the live demo](https://andrey-chi.github.io/Portfolio/dealer-full-potential/)**.
+Two modules, as in a real product:
 
 - **Market analysis** (multi-client, no portfolio data): potential map from
-  provinces down to single dealers, spend pyramid, four standard analysis views,
+  regions to provinces down to single dealers, spend pyramid, four standard analysis views,
   dealer search with a profile card (evidence, estimate with probabilities,
   brands detected, local context), and a territory comparison of up to four
-  provinces with high / medium / low judgements against the national average.
+  macro-areas, regions or provinces with high / medium / low judgements against the national average.
 - **Your growth · Pro** (needs the client's customer file): market share by
   province, four action levers that add up without double counting (share of
   wallet, new references, new customers, large dealers) with top targets, and the
@@ -79,9 +81,9 @@ no server needed. Two modules, as in a real product:
 - **How we estimate**: the pipeline funnel and the model checked against the
   hidden truth.
 
-| Find dealers | Your growth | How we estimate |
-|---|---|---|
-| ![](docs/find.png) | ![](docs/growth.png) | ![](docs/method.png) |
+| Dealer profile | Sales network | Compare territories | How we estimate |
+|---|---|---|---|
+| ![](docs/find.png) | ![](docs/growth.png) | ![](docs/compare.png) | ![](docs/method.png) |
 
 Brands are shown only for dealers of class 2 and above, where public evidence is
 reliable enough. The client deliverable ([`outputs/dealer_full_potential_database.xlsx`](outputs/dealer_full_potential_database.xlsx))

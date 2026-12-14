@@ -85,7 +85,8 @@ def dashboard(pipe_res, model_res, growth_res, pipe_eval, path=None) -> str:
             "website", "sells_category", "evidence_source", "evidence_confidence", "kw_terms", "final_class",
             "class_source", "p_sells", "full_potential_eur", "brands_detected", "is_customer", "sellin_eur",
             "share_of_wallet", "lever", "lever_value_eur", "agent_id", "missing_families",
-            "p_class_1", "p_class_2", "p_class_3", "p_class_4", "p_class_5", "revenue_eur", "local_units"]
+            "p_class_1", "p_class_2", "p_class_3", "p_class_4", "p_class_5", "revenue_eur", "local_units",
+            "families_bought"]
     rows = []
     for r in c[keep].itertuples(index=False):
         rows.append([
@@ -100,19 +101,20 @@ def dashboard(pipe_res, model_res, growth_res, pipe_eval, path=None) -> str:
             r.missing_families if isinstance(r.missing_families, str) else "",
             [round(float(getattr(r, f"p_class_{k}")), 2) for k in range(1, 6)],
             None if pd.isna(r.revenue_eur) else round(float(r.revenue_eur)), int(r.local_units),
+            r.families_bought if isinstance(r.families_bought, str) else "",
         ])
     cols = ["id", "name", "prov", "lat", "lon", "type", "emp", "lf", "web", "sells", "evsrc", "evconf", "kw",
             "cls", "clsrc", "psell", "fp", "brands", "cust", "sellin", "sow", "lever", "lever_eur", "agent",
-            "missing", "pcls", "rev", "lu"]
-    geo = [{"id": f["properties"]["id"], "name": f["properties"]["na"], "region": f["properties"]["region_name"],
-            "type": f["geometry"]["type"], "coords": f["geometry"]["coordinates"]} for f in load_geojson()["features"]]
+            "missing", "pcls", "rev", "lu", "fam"]
+    prov_geo = load_geojson()
+    reg_geo = json.loads((RAW.parent / "reference" / "regions.geojson").read_text(encoding="utf-8"))
     rep = model_res["report"]
     payload = {
         "client": CLIENT, "client_brand": CLIENT_BRAND, "category": cfg["category"],
         "types": types, "families": cfg["families"],
         "classes": {int(k): v for k, v in cfg["classes"].items()},
         "brands": list(cfg["brands"]), "show_brands_from_class": show_from,
-        "provinces": prov.to_dict("records"), "geo": geo, "cols": cols, "rows": rows,
+        "provinces": prov.to_dict("records"), "prov_geo": prov_geo, "reg_geo": reg_geo, "cols": cols, "rows": rows,
         "agents": growth_res["agents"].to_dict("records"),
         "agent_provinces": {a: p for a, p in pd.read_csv(RAW / "agents.csv")[["agent_id", "provinces"]].fillna("").itertuples(index=False)},
         "growth_cfg": cfg["growth"],
