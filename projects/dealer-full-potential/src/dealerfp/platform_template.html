@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealer Full-Potential Platform</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f5f6f8; --surface-1: #ffffff; --border: #e2e5e9; --grid: #eceef1;
+  --text-primary: #191919; --text-secondary: #636a73; --ink: #1e2a38;
+  --series-1: #257de0; --series-2: #f47230; --neutral: #a9b0b8; --critical: #dc3c3d; --good: #0a8a1f;
+  --c0: #d3d7dc; --c1: #b6d5f8; --c2: #84b9f3; --c3: #338ced; --c4: #1b64be; --c5: #0e3d7e;
+  --s0: #eef4fb; --s1: #cce3fd; --s2: #9dc8f7; --s3: #6aabf1; --s4: #338ced; --s5: #2370cd; --s6: #1757ac; --s7: #0e3d7e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; }
+.top { background: var(--ink); color: #fff; padding: 10px 24px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.brand { font-weight: 700; letter-spacing: -.01em; font-size: 16px; }
+.brand small { font-weight: 400; color: #b9c3cf; margin-left: 6px; font-size: 12px; }
+.badge { background: #fff3cd; color: #7a5a00; border-radius: 4px; padding: 1px 7px; font-size: 11.5px; font-weight: 700; }
+nav.main { display: flex; gap: 4px; }
+nav.main button { background: transparent; color: #c9d3de; border: 0; padding: 7px 12px; border-radius: 6px; font: inherit; cursor: pointer; }
+nav.main button[aria-pressed="true"] { background: rgba(255,255,255,.14); color: #fff; }
+.ask { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.ask input { width: 220px; border-radius: 6px; border: 1px solid #3b4a5c; background: #26354a; color: #fff; padding: 6px 10px; font: inherit; }
+.ask .pill { background: #3b4a5c; color: #c9d3de; }
+.wrap { padding: 16px 24px 40px; }
+.sub-nav { display: flex; gap: 6px; margin-bottom: 14px; align-items: center; flex-wrap: wrap; }
+.sub-nav button { border: 1px solid var(--border); background: var(--surface-1); padding: 6px 12px; border-radius: 18px; font: inherit; cursor: pointer; color: var(--text-secondary); }
+.sub-nav button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.sub-nav .sp { flex: 1; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+.kpi .l { color: var(--text-secondary); font-size: 12px; }
+.kpi .v { font-size: 25px; font-weight: 650; letter-spacing: -.02em; }
+.kpi .n { color: var(--text-secondary); font-size: 12px; }
+.g2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-bottom: 12px; }
+.g2e { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.find { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px; }
+h2 { font-size: 15px; margin: 0 0 2px; } h3 { font-size: 13px; margin: 14px 0 6px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.muted, .sub { color: var(--text-secondary); font-size: 12.5px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+select, input[type=search] { font: inherit; padding: 5px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface-1); }
+button.act { font: inherit; border: 1px solid var(--series-1); color: var(--series-1); background: #fff; border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+button.act:hover { background: #f0f6fe; }
+button.act[disabled] { opacity: .45; cursor: default; }
+svg { display: block; width: 100%; height: auto; }
+.prov { stroke: #fff; stroke-width: .8; cursor: pointer; }
+.prov:hover { stroke: var(--ink); stroke-width: 1.4; }
+.uncov { stroke: #8a929b; stroke-dasharray: 3 2; }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+.ramp { display: inline-flex; height: 10px; width: 140px; border-radius: 2px; overflow: hidden; } .ramp span { flex: 1; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: right; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border); padding: 5px 6px; white-space: nowrap; }
+td { text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+th.l, td.l, th:first-child, td:first-child { text-align: left; }
+tbody tr.click { cursor: pointer; } tbody tr.click:hover td { background: #f5f8fc; } tr.on td { background: #eaf3fe !important; }
+.bars .b { display: grid; grid-template-columns: 170px 1fr 1fr; gap: 10px; align-items: center; margin: 5px 0; font-size: 12.5px; }
+.bar { height: 14px; background: var(--series-1); border-radius: 0 3px 3px 0; min-width: 1px; }
+.bar.alt { background: var(--c5); }
+.bcell { display: flex; align-items: center; gap: 6px; } .bcell span { white-space: nowrap; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.list { max-height: 640px; overflow: auto; }
+.prof h1 { font-size: 19px; margin: 0; letter-spacing: -.01em; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin-top: 8px; }
+.facts div { font-size: 12.5px; } .facts b { display: block; font-size: 13.5px; font-weight: 600; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.t-yes { background: #e3f5e6; color: #0a6b19; } .t-no { background: #fde7e7; color: #a32a2b; } .t-unknown { background: #eceef1; color: #4b525a; }
+.cls { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #fff; }
+.pbar { display: grid; grid-template-columns: 90px 1fr 40px; gap: 8px; align-items: center; font-size: 12px; margin: 3px 0; }
+.pbar .tr { background: var(--grid); height: 10px; border-radius: 2px; overflow: hidden; } .pbar .tr i { display: block; height: 100%; background: var(--series-1); }
+.lever { cursor: pointer; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-1); }
+.lever[aria-pressed="true"] { border-color: var(--series-1); box-shadow: 0 0 0 2px #cce3fd; }
+.lever .v { font-size: 21px; font-weight: 650; } .lever .l { font-size: 12.5px; color: var(--text-secondary); }
+.modal { position: fixed; inset: 0; background: rgba(20,28,38,.45); display: none; align-items: flex-start; justify-content: center; padding-top: 60px; z-index: 20; }
+.modal.open { display: flex; } .modal .card { width: min(980px, 94vw); max-height: 82vh; overflow: auto; }
+.j-high { color: var(--good); font-weight: 600; } .j-low { color: var(--critical); font-weight: 600; } .j-med { color: var(--text-secondary); }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 6px; opacity: 0; z-index: 30; max-width: 280px; }
+.trow { display: flex; justify-content: space-between; gap: 12px; }
+.heat td { text-align: center; color: #fff; font-weight: 600; border: 2px solid #fff; }
+.note { background: #f7f9fc; border-left: 3px solid var(--series-1); padding: 8px 12px; font-size: 12.5px; margin-top: 8px; }
+footer { color: var(--text-secondary); font-size: 12px; padding: 0 24px 30px; }
+@media (max-width: 1100px) { .g2, .g2e, .g3, .find { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } .ask input { width: 180px; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="top">
+  <div class="brand">Dealer Full-Potential <small id="cat"></small></div>
+  <span class="badge">SYNTHETIC DATA</span>
+  <nav class="main" id="mainnav"></nav>
+  <div class="ask"><input disabled placeholder="Ask the data… (phase 2)" title="Phase 2: needs an LLM endpoint"><span class="badge pill">placeholder</span></div>
+</div>
+<div class="wrap" id="app"></div>
+<footer>Everything in this platform is synthetic: companies, names, figures, brands and survey answers are invented. Province boundaries © EuroGeographics (Eurostat GISCO, NUTS 2021).</footer>
+<div class="modal" id="modal"><div class="card" id="modalc"></div></div>
+<div id="tip"></div>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const NS = "http://www.w3.org/2000/svg";
+const C = Object.fromEntries(D.cols.map((c, i) => [c, i]));
+const R = D.rows.map((r, i) => { const o = { i }; for (const k in C) o[k] = r[C[k]]; return o; });
+const PROV = Object.fromEntries(D.provinces.map(p => [p.province_id, p]));
+const GEO = Object.fromEntries(D.geo.map(g => [g.id, g]));
+const CLS = D.classes, CLSC = ["--c0", "--c1", "--c2", "--c3", "--c4", "--c5"], SEQ = ["--s0", "--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7"];
+const css = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
+const fmt = (v, d = 0) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = v => v >= 1e6 ? "€" + fmt(v / 1e6, v >= 1e8 ? 0 : 1) + "m" : v >= 1e3 ? "€" + fmt(v / 1e3, 0) + "k" : "€" + fmt(v);
+const pct = (v, d = 0) => v == null || isNaN(v) ? "–" : fmt(v * 100, d) + "%";
+const band = c => c == 0 ? "likely not selling" : c == 1 ? "up to €20k" : c == 5 ? "over €500k" : `€${fmt(CLS[c].lo / 1000)}k–${fmt(CLS[c].hi / 1000)}k`;
+const clsTag = c => `<span class="cls" style="background:${css(CLSC[c])};color:${c < 2 ? "#1e2a38" : "#fff"}">${c}</span>`;
+const LEVERS = ["share of wallet", "new references", "new customers", "large dealers"];
+const LEVER_TXT = { "share of wallet": "Customers below the target share of wallet on what they already buy", "new references": "Customers not buying families their dealer type usually sells", "new customers": "Likely sellers that are not customers yet", "large dealers": "Class 4-5 dealers that are prospects or barely served" };
+document.getElementById("cat").textContent = "· " + D.category + " · Spain";
+const S = { page: "market", tab: "map", prov: null, metric: "fp", gmetric: "share", lever: "large dealers", q: "", fprov: "", ftype: "", fcls: 0, fev: "", sel: null, scope: "ES", cmp: [], view: "type" };
+
+/* -------- tooltip -------- */
+const tip = document.getElementById("tip");
+const showTip = (ev, h) => { tip.innerHTML = h; tip.style.opacity = 1; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY + 14; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y + hh > innerHeight - 8) y = ev.clientY - hh - 14; tip.style.left = x + "px"; tip.style.top = y + "px"; };
+const hideTip = () => tip.style.opacity = 0;
+const tr = (k, v) => `<div class="trow"><span>${k}</span><b>${v}</b></div>`;
+
+/* -------- aggregates -------- */
+function agg(rows) {
+  const a = { n: rows.length, sellers: 0, fp: 0, cls: [0, 0, 0, 0, 0, 0], cust: 0, sellin: 0, b2: 0, alt: 0, nbr: 0, lev: {} };
+  for (const r of rows) {
+    a.fp += r.fp; a.cls[r.cls]++; if (r.cls > 0) a.sellers++;
+    if (r.cust) { a.cust++; a.sellin += r.sellin; }
+    if (r.cls >= D.show_brands_from_class) { a.b2++; const b = r.brands ? r.brands.split("|") : []; a.nbr += b.length; if (b.includes(D.client_brand)) a.alt++; }
+    if (r.lever && r.lever !== "-") a.lev[r.lever] = (a.lev[r.lever] || 0) + r.lever_eur;
+  }
+  a.potential = rows.reduce((s, r) => s + Math.max(r.fp, r.sellin / 0.95), 0);
+  a.opp = Object.values(a.lev).reduce((s, v) => s + v, 0);
+  return a;
+}
+const BYP = {}; for (const r of R) (BYP[r.prov] ??= []).push(r);
+const PA = Object.fromEntries(Object.keys(GEO).map(p => [p, agg(BYP[p] || [])]));
+const ALL = agg(R);
+const scopeRows = sc => sc === "ES" ? R : sc.startsWith("RG:") ? R.filter(r => PROV[r.prov].region === sc.slice(3)) : (BYP[sc] || []);
+const scopeName = sc => sc === "ES" ? "Spain" : sc.startsWith("RG:") ? sc.slice(3) : PROV[sc].province;
+
+/* -------- map -------- */
+function proj(ids, W) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ls = 0, n = 0;
+  const each = (g, cb) => (g.type === "MultiPolygon" ? g.coords : [g.coords]).forEach(p => p.forEach(rg => rg.forEach(cb)));
+  ids.forEach(id => each(GEO[id], ([, y]) => { ls += y; n++; }));
+  const k = Math.cos(ls / n * Math.PI / 180);
+  ids.forEach(id => each(GEO[id], ([x, y]) => { x *= k; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+  const pad = 8, sc = (W - 2 * pad) / (x1 - x0), H = (y1 - y0) * sc + 2 * pad;
+  const P = (lon, lat) => [pad + (lon * k - x0) * sc, pad + (y1 - lat) * sc];
+  const path = g => (g.type === "MultiPolygon" ? g.coords : [g.coords]).map(p => p.map(rg => "M" + rg.map(c => P(c[0], c[1]).map(v => v.toFixed(1)).join(",")).join("L") + "Z").join("")).join("");
+  return { P, path, H, W };
+}
+function el(tag, at, par) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+function choropleth(svg, val, fmtv, onClick, tipf, opts = {}) {
+  svg.innerHTML = "";
+  const ids = Object.keys(GEO), pr = proj(ids, 640);
+  svg.setAttribute("viewBox", `0 0 640 ${pr.H.toFixed(0)}`);
+  const vals = ids.map(val).filter(v => v != null), max = Math.max(...vals, 1e-9);
+  for (const id of ids) {
+    const v = val(id);
+    const b = v == null ? null : v <= 0 ? 0 : Math.min(7, 1 + Math.floor(Math.sqrt(v / max) * 6.999));
+    const p = el("path", { d: pr.path(GEO[id]), class: "prov" + (opts.uncovered && opts.uncovered(id) ? " uncov" : "") }, svg);
+    p.style.fill = b == null ? "#f0f1f3" : css(SEQ[b]);
+    p.addEventListener("mousemove", ev => showTip(ev, tipf(id)));
+    p.addEventListener("mouseleave", hideTip);
+    p.addEventListener("click", () => { hideTip(); onClick(id); });
+  }
+  return `<span class="ramp">${SEQ.map(s => `<span style="background:${css(s)}"></span>`).join("")}</span><span>0 → ${fmtv(max)} (square-root scale)</span>`;
+}
+function provinceMap(svg, pid) {
+  svg.innerHTML = "";
+  const pr = proj([pid], 640);
+  svg.setAttribute("viewBox", `0 0 640 ${Math.min(pr.H, 720).toFixed(0)}`);
+  el("path", { d: pr.path(GEO[pid]), fill: "#f2f4f7", stroke: "#b7bec7", "stroke-width": 1 }, svg);
+  const rows = (BYP[pid] || []).slice().sort((a, b) => a.cls - b.cls);
+  for (const r of rows) {
+    const [x, y] = pr.P(r.lon, r.lat);
+    const c = el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 2.5 + r.cls * 0.9, fill: css(CLSC[r.cls]), stroke: "#fff", "stroke-width": .8, style: "cursor:pointer" }, svg);
+    c.addEventListener("mousemove", ev => showTip(ev, `<b>${r.name}</b>${tr("Type", D.types[r.type])}${tr("Class", CLS[r.cls].label)}${tr("Evidence", r.sells)}`));
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", () => { hideTip(); openDealer(r.i); });
+  }
+}
+const classLegend = () => [0, 1, 2, 3, 4, 5].map(c => `<span><span class="dot" style="background:${css(CLSC[c])}"></span>${CLS[c].label}</span>`).join("");
+
+/* -------- small bits -------- */
+function hbars(items, fa, fb, la, lb) {
+  const ma = Math.max(...items.map(fa), 1), mb = Math.max(...items.map(fb), 1);
+  return `<div class="bars"><div class="b"><span></span><span class="muted">${la}</span><span class="muted">${lb}</span></div>` + items.map(it => `<div class="b"><span>${it.label}</span><div class="bcell"><div class="bar" style="width:${fa(it) / ma * 80}%"></div><span>${fmt(fa(it))}</span></div><div class="bcell"><div class="bar alt" style="width:${fb(it) / mb * 80}%"></div><span>${eur(fb(it))}</span></div></div>`).join("") + "</div>";
+}
+const kpi = (l, v, n) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n || ""}</div></div>`;
+
+/* ===================== MARKET ===================== */
+function market() {
+  const tabs = [["map", "Potential map"], ["analyse", "Analyse the market"], ["find", "Find dealers"]];
+  let h = `<div class="sub-nav">${tabs.map(([k, l]) => `<button aria-pressed="${S.tab === k}" onclick="S.tab='${k}';render()">${l}</button>`).join("")}<span class="sp"></span><span class="muted">Multi-client module: market data only, no portfolio data</span><button class="act" onclick="openCompare()">Compare territories (${S.cmp.length})</button></div>`;
+  if (S.tab === "map") h += mapTab(); else if (S.tab === "analyse") h += analyseTab(); else h += findTab();
+  return h;
+}
+function mapTab() {
+  const a = S.prov ? PA[S.prov] : ALL, nm = S.prov ? PROV[S.prov].province : "Spain";
+  return `<div class="kpis">${kpi("Companies in perimeter", fmt(a.n), nm)}${kpi("Estimated sellers", fmt(a.sellers), pct(a.sellers / a.n) + " of the perimeter")}${kpi("Full potential", eur(a.fp), "annual purchases of the category, all suppliers")}${kpi("Class 4-5 dealers", fmt(a.cls[4] + a.cls[5]), pct((a.cls[4] + a.cls[5]) / Math.max(a.sellers, 1)) + " of sellers · " + pct(R.filter(r => (!S.prov || r.prov === S.prov) && r.cls >= 4).reduce((s, r) => s + r.fp, 0) / a.fp) + " of potential")}</div>
+  <div class="g2"><div class="card"><div class="head"><div><h2>${S.prov ? nm + " · dealers by potential class" : "Full potential by province"}</h2><div class="sub">${S.prov ? "Each dot is a company (registered office). Click a dot to open its profile." : "Click a province to see its dealers."}</div></div>
+  <div class="row">${S.prov ? `<button class="act" onclick="S.prov=null;render()">← Spain</button><button class="act" onclick="addCmp('${S.prov}')" ${S.cmp.includes(S.prov) || S.cmp.length >= 4 ? "disabled" : ""}>Add to comparison</button>` : `<select onchange="S.metric=this.value;render()">${[["fp", "Full potential (€)"], ["perSeller", "Potential per seller (€)"], ["sellShare", "Share of companies that sell"], ["c45", "Class 4-5 dealers"]].map(([k, l]) => `<option value="${k}" ${S.metric === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}</div></div>
+  <svg id="map"></svg><div class="legend" id="mlegend"></div></div>
+  <div class="card"><h2>Spend pyramid · ${nm}</h2><div class="sub">Companies and full potential by purchase class. Class 0 keeps a small expected value: some likely non-sellers do sell.</div>
+  ${hbars([5, 4, 3, 2, 1, 0].map(c => ({ label: `${clsTag(c)} ${band(c)}`, n: a.cls[c], v: R.filter(r => r.cls === c && (!S.prov || r.prov === S.prov)).reduce((s, r) => s + r.fp, 0) })), x => x.n, x => x.v, "Companies", "Full potential")}
+  <h3>Dealer types</h3>${typeBars(S.prov ? BYP[S.prov] : R)}</div></div>`;
+}
+function typeBars(rows) {
+  const by = {}; for (const r of rows) { const t = by[r.type] ??= { label: D.types[r.type], n: 0, v: 0 }; if (r.cls > 0) t.n++; t.v += r.fp; }
+  return hbars(Object.values(by).sort((a, b) => b.v - a.v), x => x.n, x => x.v, "Estimated sellers", "Full potential");
+}
+function afterMap() {
+  const svg = document.getElementById("map"); if (!svg) return;
+  const lg = document.getElementById("mlegend");
+  if (S.prov) { provinceMap(svg, S.prov); lg.innerHTML = classLegend(); return; }
+  const f = { fp: id => PA[id].fp, perSeller: id => PA[id].sellers ? PA[id].fp / PA[id].sellers : 0, sellShare: id => PA[id].n ? PA[id].sellers / PA[id].n : 0, c45: id => PA[id].cls[4] + PA[id].cls[5] }[S.metric];
+  const fv = { fp: eur, perSeller: eur, sellShare: v => pct(v), c45: v => fmt(v) }[S.metric];
+  lg.innerHTML = choropleth(svg, f, fv, id => { S.prov = id; render(); }, id => `<b>${PROV[id].province}</b> <span class="muted">${PROV[id].region}</span>${tr("Companies", fmt(PA[id].n))}${tr("Estimated sellers", fmt(PA[id].sellers))}${tr("Full potential", eur(PA[id].fp))}${tr("Class 4-5", fmt(PA[id].cls[4] + PA[id].cls[5]))}`);
+}
+function analyseTab() {
+  const rows = scopeRows(S.scope), regions = [...new Set(D.provinces.map(p => p.region))].sort();
+  const views = [["type", "Dealer type"], ["class", "Potential class"], ["size", "Size"], ["brand", "Brands detected"]];
+  let body = "";
+  if (S.view === "type") body = typeBars(rows);
+  if (S.view === "class") body = hbars([1, 2, 3, 4, 5].map(c => ({ label: `${clsTag(c)} ${band(c)}`, n: rows.filter(r => r.cls === c).length, v: rows.filter(r => r.cls === c).reduce((s, r) => s + r.fp, 0) })), x => x.n, x => x.v, "Companies", "Full potential");
+  if (S.view === "size") { const bands = [["1", 1, 1], ["2", 2, 2], ["3-5", 3, 5], ["6-10", 6, 10], ["11-25", 11, 25], ["over 25", 26, 1e9]]; body = hbars(bands.map(([l, lo, hi]) => { const g = rows.filter(r => r.emp >= lo && r.emp <= hi && r.cls > 0); return { label: l + " employees", n: g.length, v: g.reduce((s, r) => s + r.fp, 0) }; }), x => x.n, x => x.v, "Estimated sellers", "Full potential"); }
+  if (S.view === "brand") { const g2 = rows.filter(r => r.cls >= D.show_brands_from_class); body = hbars(D.brands.map(b => { const g = g2.filter(r => r.brands && r.brands.split("|").includes(b)); return { label: b, n: g.length, v: g.reduce((s, r) => s + r.fp, 0) }; }).sort((a, b) => b.n - a.n), x => x.n, x => x.v, "Dealers where detected", "Their full potential") + `<p class="note">Brands come from public store locators and websites, so they are shown only for class ${D.show_brands_from_class}+ dealers: ${fmt(g2.filter(r => r.brands).length)} of ${fmt(g2.length)} (${pct(g2.filter(r => r.brands).length / Math.max(g2.length, 1))}) have at least one brand detected. Two brands publish no store locator, so they are under-detected.</p>`; }
+  return `<div class="card"><div class="head"><div><h2>Analyse the market · ${scopeName(S.scope)}</h2><div class="sub">Four standard views. In the full product the "Ask the data" box builds any other view on request.</div></div>
+  <div class="row"><select onchange="S.scope=this.value;render()"><option value="ES">Spain</option>${regions.map(r => `<option value="RG:${r}" ${S.scope === "RG:" + r ? "selected" : ""}>${r}</option>`).join("")}${D.provinces.slice().sort((a, b) => a.province.localeCompare(b.province)).map(p => `<option value="${p.province_id}" ${S.scope === p.province_id ? "selected" : ""}>  · ${p.province}</option>`).join("")}</select></div></div>
+  <div class="sub-nav">${views.map(([k, l]) => `<button aria-pressed="${S.view === k}" onclick="S.view='${k}';render()">${l}</button>`).join("")}</div>${body}</div>`;
+}
+function filtered() {
+  const q = S.q.trim().toLowerCase();
+  return R.filter(r => (!q || r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)) && (!S.fprov || r.prov === S.fprov) && (!S.ftype || r.type === S.ftype) && r.cls >= S.fcls && (!S.fev || r.sells === S.fev)).sort((a, b) => b.fp - a.fp);
+}
+function findTab() {
+  const rows = filtered(), shown = rows.slice(0, 250);
+  if (S.sel == null && shown.length) S.sel = shown[0].i;
+  return `<div class="card" style="margin-bottom:12px"><div class="row"><input type="search" placeholder="Search name or tax id" value="${S.q.replace(/"/g, "&quot;")}" oninput="S.q=this.value;S.sel=null;rerenderList()" style="width:240px">
+  <select onchange="S.fprov=this.value;S.sel=null;render()"><option value="">All provinces</option>${D.provinces.slice().sort((a, b) => a.province.localeCompare(b.province)).map(p => `<option value="${p.province_id}" ${S.fprov === p.province_id ? "selected" : ""}>${p.province}</option>`).join("")}</select>
+  <select onchange="S.ftype=this.value;S.sel=null;render()"><option value="">All types</option>${Object.entries(D.types).map(([k, v]) => `<option value="${k}" ${S.ftype === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+  <select onchange="S.fcls=+this.value;S.sel=null;render()">${[0, 1, 2, 3, 4, 5].map(c => `<option value="${c}" ${S.fcls === c ? "selected" : ""}>${c ? "Class " + c + "+" : "Any class"}</option>`).join("")}</select>
+  <select onchange="S.fev=this.value;S.sel=null;render()"><option value="">Any web evidence</option>${["yes", "no", "unknown"].map(v => `<option ${S.fev === v ? "selected" : ""}>${v}</option>`).join("")}</select>
+  <span class="muted" id="nres">${fmt(rows.length)} companies${rows.length > 250 ? " · top 250 by potential shown" : ""}</span></div></div>
+  <div class="find"><div class="card list" id="dlist">${listHtml(shown)}</div><div class="card prof" id="dprof">${S.sel != null ? profile(R[S.sel]) : '<span class="muted">No company matches the filters.</span>'}</div></div>`;
+}
+function listHtml(shown) {
+  return `<table><thead><tr><th>Company</th><th class="l">Province</th><th>Class</th></tr></thead><tbody>${shown.map(r => `<tr class="click ${r.i === S.sel ? "on" : ""}" onclick="S.sel=${r.i};rerenderList()"><td>${r.name}<div class="muted" style="font-size:11.5px">${D.types[r.type]}</div></td><td class="l">${PROV[r.prov].province}</td><td>${clsTag(r.cls)}</td></tr>`).join("")}</tbody></table>`;
+}
+function rerenderList() {
+  const rows = filtered(), shown = rows.slice(0, 250);
+  if (S.sel == null && shown.length) S.sel = shown[0].i;
+  document.getElementById("dlist").innerHTML = listHtml(shown);
+  document.getElementById("dprof").innerHTML = S.sel != null ? profile(R[S.sel]) : '<span class="muted">No company matches the filters.</span>';
+  document.getElementById("nres").textContent = `${fmt(rows.length)} companies${rows.length > 250 ? " · top 250 by potential shown" : ""}`;
+}
+function profile(r, pro = false) {
+  const pa = PA[r.prov], rank = (BYP[r.prov] || []).filter(x => x.fp > r.fp).length + 1;
+  const ev = `<span class="tag t-${r.sells}">${r.sells === "yes" ? "Sells the category" : r.sells === "no" ? "Probably does not sell" : "No evidence"}</span>`;
+  const known = r.clsrc !== "model";
+  return `<div class="head"><div><h1>${r.name}</h1><div class="sub">${r.id} · ${D.types[r.type]} · ${PROV[r.prov].province}, ${PROV[r.prov].region}</div></div><div>${clsTag(r.cls)} <b>${CLS[r.cls].label}</b></div></div>
+  <div class="facts"><div>Employees<b>${r.emp}</b></div><div>Revenue<b>${r.rev ? eur(r.rev) : "not available"}</b></div><div>Legal form<b>${r.lf}</b></div><div>Local units<b>${r.lu}</b></div><div>Website<b>${r.web || "–"}</b></div><div>Annual purchases (class)<b>${band(r.cls)}</b></div></div>
+  <h3>Web evidence</h3><div class="row">${ev}<span class="muted">${r.evsrc !== "none" ? "Source: " + r.evsrc + " · confidence " + r.evconf : "No public evidence found: this is 'unknown', not 'no'."}</span></div>${r.kw ? `<div class="muted" style="margin-top:4px">Keywords found: ${r.kw.split("|").join(", ")}</div>` : ""}
+  <h3>Estimate</h3>${known ? `<div class="muted">Known answer from the <b>${r.clsrc}</b>; the model is not used for this company.</div>` : `<div class="pbar"><span>Sells</span><div class="tr"><i style="width:${r.psell * 100}%"></i></div><span>${pct(r.psell)}</span></div>${r.pcls.map((p, k) => `<div class="pbar"><span>Class ${k + 1} if sells</span><div class="tr"><i style="width:${p * 100}%;background:${css(CLSC[k + 1])}"></i></div><span>${pct(p)}</span></div>`).join("")}`}
+  <h3>Brands detected</h3><div>${r.cls < D.show_brands_from_class ? '<span class="muted">n.a. (shown from class ' + D.show_brands_from_class + ')</span>' : r.brands ? r.brands.split("|").map(b => `<span class="tag t-unknown" style="margin-right:4px">${b}</span>`).join("") : '<span class="muted">none found in public sources</span>'}</div>
+  <h3>Local context</h3><div class="facts"><div>Companies in province<b>${fmt(pa.n)}</b></div><div>Rank by potential<b>${rank} of ${fmt(pa.n)}</b></div><div>Province full potential<b>${eur(pa.fp)}</b></div></div>
+  ${pro ? `<h3>${D.client_brand} relationship</h3><div class="facts"><div>Status<b>${r.cust ? "Customer" : "Prospect"}</b></div><div>Sell-in<b>${r.cust ? eur(r.sellin) : "–"}</b></div><div>Share of wallet<b>${r.cust ? pct(r.sow) : "–"}</b></div><div>Lever<b>${r.lever}</b></div><div>Opportunity<b>${eur(r.lever_eur)}</b></div><div>Agent<b>${agentName(r.agent)}</b></div></div>${r.missing ? `<div class="muted" style="margin-top:4px">Families typical for this type not bought from ${D.client_brand}: ${r.missing.split("|").map(f => D.families[f]).join(", ")}</div>` : ""}` : ""}
+  <div class="row" style="margin-top:12px"><button class="act" onclick="addCmp('${r.prov}')" ${S.cmp.includes(r.prov) || S.cmp.length >= 4 ? "disabled" : ""}>Add ${PROV[r.prov].province} to comparison</button></div>`;
+}
+function openDealer(i) { S.page = "market"; S.tab = "find"; S.q = ""; S.fprov = R[i].prov; S.ftype = ""; S.fcls = 0; S.fev = ""; S.sel = i; render(); }
+
+/* -------- compare -------- */
+function addCmp(p) { if (!S.cmp.includes(p) && S.cmp.length < 4) S.cmp.push(p); render(); if (S.cmp.length) openCompare(); }
+function openCompare() {
+  const m = document.getElementById("modal"), c = document.getElementById("modalc");
+  const metrics = [
+    ["Attractiveness", "Full potential", a => a.fp, eur, "ext"], ["", "Potential per company", a => a.fp / a.n, eur, "int"], ["", "Share of companies that sell", a => a.sellers / a.n, v => pct(v), "int"], ["", "Class 4-5 share of sellers", a => (a.cls[4] + a.cls[5]) / Math.max(a.sellers, 1), v => pct(v), "int"],
+    ["Competitive pressure", "Brands detected per class 2+ dealer", a => a.nbr / Math.max(a.b2, 1), v => fmt(v, 2), "int"],
+    ["Brand presence", `${D.client_brand} detected at class 2+ dealers`, a => a.alt / Math.max(a.b2, 1), v => pct(v), "int"]];
+  const judge = (v, ref) => v > ref * 1.1 ? '<span class="j-high">high</span>' : v < ref * 0.9 ? '<span class="j-low">low</span>' : '<span class="j-med">medium</span>';
+  const prov = D.provinces.slice().sort((a, b) => a.province.localeCompare(b.province));
+  c.innerHTML = `<div class="head"><div><h2>Compare territories</h2><div class="sub">Up to 4 provinces. Judgement vs the Spanish average: high above +10%, low below −10%.</div></div><button class="act" onclick="document.getElementById('modal').classList.remove('open')">Close</button></div>
+  <div class="row" style="margin-bottom:10px">${S.cmp.map(p => `<span class="tag t-unknown">${PROV[p].province} <a href="#" onclick="S.cmp=S.cmp.filter(x=>x!=='${p}');openCompare();render();return false">✕</a></span>`).join("")}${S.cmp.length < 4 ? `<select onchange="if(this.value)addCmp(this.value)"><option value="">+ add province</option>${prov.filter(p => !S.cmp.includes(p.province_id)).map(p => `<option value="${p.province_id}">${p.province}</option>`).join("")}</select>` : ""}</div>
+  ${S.cmp.length ? `<table><thead><tr><th></th><th class="l">Indicator</th><th>Spain</th>${S.cmp.map(p => `<th>${PROV[p].province}</th>`).join("")}</tr></thead><tbody>${metrics.map(([g, l, f, fv, kind]) => `<tr><td><b>${g}</b></td><td class="l">${l}</td><td>${kind === "ext" ? "–" : fv(f(ALL))}</td>${S.cmp.map(p => `<td>${fv(f(PA[p]))}${kind === "int" ? " · " + judge(f(PA[p]), f(ALL)) : ""}</td>`).join("")}</tr>`).join("")}</tbody></table>` : '<p class="muted">Add provinces from the map, from a dealer profile or from the menu above.</p>'}`;
+  m.classList.add("open");
+}
+document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") e.target.classList.remove("open"); });
+
+/* ===================== GROWTH ===================== */
+const agentName = id => (D.agents.find(a => a.agent_id === id) || {}).agent || "uncovered";
+const COVER = {}; for (const [a, ps] of Object.entries(D.agent_provinces)) for (const p of ps.split("|")) if (p) COVER[p] = a;
+function growth() {
+  const a = ALL, opp = a.opp;
+  const levs = LEVERS.map(l => ({ l, v: a.lev[l] || 0, n: R.filter(r => r.lever === l).length }));
+  const top = R.filter(r => r.lever === S.lever).sort((x, y) => y.lever_eur - x.lever_eur).slice(0, 15);
+  const unc = Object.keys(GEO).filter(p => !COVER[p]).sort((x, y) => PA[y].fp - PA[x].fp);
+  return `<div class="sub-nav"><span class="muted">Pro module for <b>${D.client}</b> (fictional): uses the client's own customer file on top of the market estimate.</span></div>
+  <div class="kpis">${kpi(`${D.client_brand} sell-in`, eur(a.sellin), `${fmt(a.cust)} customers`)}${kpi("Market share", pct(a.sellin / a.potential, 1), "sell-in / full potential")}${kpi("Customers among class 3+ dealers", pct(R.filter(r => r.cls >= 3 && r.cust).length / R.filter(r => r.cls >= 3).length), fmt(R.filter(r => r.cls >= 3 && !r.cust).length) + " class 3+ prospects")}${kpi("Growth opportunity", eur(opp), "+" + pct(opp / a.sellin) + " on current sell-in, 4 levers")}</div>
+  <div class="g2"><div class="card"><div class="head"><div><h2>${{ share: "Market share by province", opp: "Growth opportunity by province", cover: "Sales-network coverage" }[S.gmetric]}</h2><div class="sub">${S.gmetric === "cover" ? "Dashed = province without an agent. Colour = full potential." : "Click a province to open its dealers."}</div></div>
+  <select onchange="S.gmetric=this.value;render()">${[["share", "Market share"], ["opp", "Opportunity (€)"], ["cover", "Agent coverage"]].map(([k, l]) => `<option value="${k}" ${S.gmetric === k ? "selected" : ""}>${l}</option>`).join("")}</select></div><svg id="gmap"></svg><div class="legend" id="glegend"></div></div>
+  <div class="card"><h2>Action priorities</h2><div class="sub">Each company is assigned to one lever, so the levers add up. Click a lever for its top targets.</div>
+  <div class="g2e" style="margin-top:10px">${levs.map(x => `<div class="lever" aria-pressed="${S.lever === x.l}" onclick="S.lever='${x.l}';render()"><div class="l">${x.l[0].toUpperCase() + x.l.slice(1)}</div><div class="v">${eur(x.v)}</div><div class="l">${fmt(x.n)} companies · ${LEVER_TXT[x.l]}</div></div>`).join("")}</div>
+  <h3>Top targets · ${S.lever}</h3><table><thead><tr><th>Company</th><th class="l">Province</th><th>Class</th><th>Sell-in</th><th>Opportunity</th><th class="l">Agent</th></tr></thead><tbody>${top.map(r => `<tr class="click" onclick="openPro(${r.i})"><td>${r.name}</td><td class="l">${PROV[r.prov].province}</td><td>${clsTag(r.cls)}</td><td>${r.cust ? eur(r.sellin) : "prospect"}</td><td><b>${eur(r.lever_eur)}</b></td><td class="l">${agentName(r.agent)}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="g2"><div class="card"><h2>Sales network</h2><div class="sub">Coverage = provinces assigned to the agent. Zone share = agent sell-in / full potential of the zone.</div>
+  <table><thead><tr><th>Agent</th><th>Provinces</th><th>Customers</th><th>Sell-in</th><th>Zone potential</th><th>Zone share</th><th>Class 2+ prospects</th><th>Opportunity</th></tr></thead><tbody>${D.agents.slice().sort((x, y) => y.lever_value_eur - x.lever_value_eur).map(g => `<tr><td>${g.agent} <span class="muted">${PROV[g.home_province].province}</span></td><td>${g.provinces}</td><td>${fmt(g.customers)}</td><td>${eur(g.sellin_eur)}</td><td>${eur(g.zone_potential_eur)}</td><td>${pct(g.zone_share)}</td><td>${fmt(g.prospects_class2plus)}</td><td>${eur(g.lever_value_eur)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="card"><h2>Provinces without an agent</h2><div class="sub">${unc.length} provinces · ${eur(unc.reduce((s, p) => s + PA[p].fp, 0))} of full potential (${pct(unc.reduce((s, p) => s + PA[p].fp, 0) / ALL.fp)} of Spain)</div>
+  <table><thead><tr><th>Province</th><th>Full potential</th><th>Class 3+ dealers</th><th>Customers</th><th>Share</th></tr></thead><tbody>${unc.map(p => `<tr class="click" onclick="S.page='market';S.tab='map';S.prov='${p}';render()"><td>${PROV[p].province}</td><td>${eur(PA[p].fp)}</td><td>${fmt(PA[p].cls[3] + PA[p].cls[4] + PA[p].cls[5])}</td><td>${fmt(PA[p].cust)}</td><td>${pct(PA[p].sellin / PA[p].potential)}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="card" id="proprof" style="display:${S.proSel != null ? "block" : "none"}">${S.proSel != null ? profile(R[S.proSel], true) : ""}</div>`;
+}
+function openPro(i) { S.proSel = i; render(); document.getElementById("proprof").scrollIntoView({ behavior: "smooth" }); }
+function afterGrowth() {
+  const svg = document.getElementById("gmap"); if (!svg) return;
+  const lg = document.getElementById("glegend");
+  const goto = id => { S.page = "market"; S.tab = "map"; S.prov = id; render(); };
+  const tipf = id => `<b>${PROV[id].province}</b>${tr("Full potential", eur(PA[id].fp))}${tr(D.client_brand + " sell-in", eur(PA[id].sellin))}${tr("Share", pct(PA[id].sellin / PA[id].potential, 1))}${tr("Opportunity", eur(PA[id].opp))}${tr("Agent", COVER[id] ? agentName(COVER[id]) : "none")}`;
+  if (S.gmetric === "share") lg.innerHTML = choropleth(svg, id => PA[id].sellin / PA[id].potential, v => pct(v), goto, tipf);
+  if (S.gmetric === "opp") lg.innerHTML = choropleth(svg, id => PA[id].opp, eur, goto, tipf);
+  if (S.gmetric === "cover") lg.innerHTML = choropleth(svg, id => PA[id].fp, eur, goto, tipf, { uncovered: id => !COVER[id] }) + '<span style="margin-left:8px">dashed border = no agent</span>';
+}
+
+/* ===================== METHOD ===================== */
+function method() {
+  const pe = D.pipeline, m = D.model, ch = pe.by_channel;
+  const cm = m.stage2_confusion, cmax = Math.max(...cm.flat());
+  const pyr = [0, 1, 2, 3, 4, 5].map(c => ({ c, e: m.pyramid[c]?.estimated || 0, t: m.pyramid[c]?.true || 0 })), pmax = Math.max(...pyr.map(p => Math.max(p.e, p.t)));
+  const bar2 = (l, a, b, la, lb, f) => `<div style="margin:8px 0"><div class="muted">${l}</div><div class="pbar"><span>${la}</span><div class="tr"><i style="width:${a * 100}%"></i></div><span>${f(a)}</span></div><div class="pbar"><span>${lb}</span><div class="tr"><i style="width:${b * 100}%;background:${css("--neutral")}"></i></div><span>${f(b)}</span></div></div>`;
+  return `<div class="sub-nav"><span class="muted">Because the data is synthetic, the hidden truth is known: every number on this page is checked against it.</span></div>
+  <div class="g3">
+  <div class="card"><h2>1 · Data pipeline</h2><div class="sub">Registry → perimeter → public evidence</div>
+  <table><tbody><tr><td>Registry companies</td><td>${fmt(D.funnel.registry)}</td><td></td></tr><tr><td>Perimeter (≥ 2 employees, or website sells)</td><td>${fmt(D.funnel.perimeter)}</td><td></td></tr>
+  <tr><td><span class="tag t-yes">yes</span> evidence</td><td>${fmt(pe.n_yes)}</td><td class="muted">${pct(pe.true_sellers_in_yes)} truly sell</td></tr><tr><td><span class="tag t-no">no</span> evidence</td><td>${fmt(pe.n_no)}</td><td class="muted">${pct(1 - pe.true_sellers_in_no)} truly don't</td></tr><tr><td><span class="tag t-unknown">unknown</span></td><td>${fmt(pe.n_unknown)}</td><td class="muted">${pct(pe.true_sellers_in_unknown)} sell (base ${pct(pe.base_rate)})</td></tr></tbody></table>
+  <h3>By channel</h3><table><thead><tr><th>Channel</th><th>Companies</th><th>Truly sell</th></tr></thead><tbody>${Object.entries(ch).map(([k, v]) => `<tr><td>${k}</td><td>${fmt(v.n)}</td><td>${pct(v.true_sellers)}</td></tr>`).join("")}</tbody></table>
+  <p class="note">Store-locator entries are matched to registry companies by name similarity and distance (score ≥ 0.72 with a margin over the runner-up): ${fmt(pe.locator_matched)} of ${fmt(pe.locator_entries)} entries matched, ${pct(pe.locator_match_precision)} correct. Dealer type from name, keywords and activity code: ${pct(pe.type_accuracy)} correct. A "no" is weak evidence; absence of evidence is never a "no".</p></div>
+  <div class="card"><h2>2 · Model</h2><div class="sub">Stage 1 sells? (survey, ${m.stage1_train} train / ${m.stage1_validation} validation) · Stage 2 class (survey + client file)</div>
+  ${bar2("Stage 1 · AUC on validation", m.stage1_auc_full, m["stage1_auc_structural only"], "with web", "structural", v => fmt(v, 2))}
+  ${bar2("Stage 2 · class within ±1", m.stage2_within1_full, m["stage2_within1_structural only"], "with web", "structural", v => pct(v))}
+  ${bar2("Stage 2 · exact class", m.stage2_exact_full, m["stage2_exact_structural only"], "with web", "structural", v => pct(v))}
+  <p class="note">Web signals (store locators, keywords) are what tells <b>whether</b> a company sells: AUC ${fmt(m["stage1_auc_structural only"], 2)} → ${fmt(m.stage1_auc_full, 2)}. They add little to <b>how much</b> it buys: that comes from size and type, so the survey remains essential.</p>
+  <h3>Most useful variables (stage 1)</h3>${Object.entries(m.stage1_top_features).slice(0, 6).map(([k, v]) => `<div class="pbar"><span style="font-size:11px">${k}</span><div class="tr"><i style="width:${v / Object.values(m.stage1_top_features)[0] * 100}%"></i></div><span>${fmt(v, 3)}</span></div>`).join("")}</div>
+  <div class="card"><h2>3 · Result vs truth</h2><div class="sub">Estimated market ${eur(m.estimated_market_eur_m * 1e6)} vs true ${eur(m.true_market_eur_m * 1e6)} (${(m.estimated_market_eur_m / m.true_market_eur_m - 1) >= 0 ? "+" : ""}${pct(m.estimated_market_eur_m / m.true_market_eur_m - 1, 1)})</div>
+  <h3>Pyramid: estimated vs true companies</h3>${pyr.map(p => `<div class="pbar"><span>${clsTag(p.c)} est.</span><div class="tr"><i style="width:${p.e / pmax * 100}%;background:${css(CLSC[p.c] === "--c0" ? "--neutral" : CLSC[p.c])}"></i></div><span>${fmt(p.e)}</span></div><div class="pbar"><span class="muted">true</span><div class="tr"><i style="width:${p.t / pmax * 100}%;background:${css("--neutral")}"></i></div><span>${fmt(p.t)}</span></div>`).join("")}
+  <div class="muted" style="margin-top:6px">All perimeter companies: exact class ${pct(m.class_exact_all)}, within ±1 class ${pct(m.class_within1_all)}.</div>
+  <h3>Stage 2 confusion (validation)</h3><table class="heat"><thead><tr><th>true \\ pred</th>${[1, 2, 3, 4, 5].map(c => `<th style="text-align:center">${c}</th>`).join("")}</tr></thead><tbody>${cm.map((row, i) => `<tr><th style="text-align:center">${i + 1}</th>${row.map(v => { const s = Math.min(7, Math.round(v / cmax * 7)); return `<td style="background:${css(SEQ[s])};color:${s < 4 ? "#1e2a38" : "#fff"}">${v}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+
+/* ===================== RENDER ===================== */
+const PAGES = [["market", "Market analysis"], ["growth", "Your growth · Pro"], ["method", "How we estimate"]];
+function render() {
+  document.getElementById("mainnav").innerHTML = PAGES.map(([k, l]) => `<button aria-pressed="${S.page === k}" onclick="S.page='${k}';render()">${l}</button>`).join("");
+  const app = document.getElementById("app");
+  app.innerHTML = S.page === "market" ? market() : S.page === "growth" ? growth() : method();
+  if (S.page === "market") afterMap();
+  if (S.page === "growth") afterGrowth();
+  if (document.getElementById("modal").classList.contains("open")) openCompare();
+}
+render();
+</script>
+</body>
+</html>

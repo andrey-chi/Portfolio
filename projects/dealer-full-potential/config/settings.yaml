@@ -1,0 +1,76 @@
+# ---------------------------------------------------------------------------
+# Dealer Full-Potential Tool - settings
+# Everything here drives a SYNTHETIC world. Values are plausible in shape,
+# not calibrated on any real company, market or project.
+# ---------------------------------------------------------------------------
+seed: 7
+n_companies: 10000
+
+category: "Mortars, tile adhesives & insulation systems"
+families:   # product families (survey screening question)
+  tile_adhesives: "Tile adhesives & grouts"
+  renders: "Renders & plasters"
+  technical_mortars: "Repair & technical mortars"
+  etics: "External insulation systems (ETICS)"
+  waterproofing: "Waterproofing"
+
+# Dealer types (tipologia). p_sells = share that actually sells the category.
+# size_mu = log-mean of employees; fam = probability of carrying each family.
+archetypes:
+  T01: {name: "Builders' merchant",           share: 0.27, p_sells: 0.92, size_mu: 1.75, value_fx:  0.35, word: ["Materiales", "Almacenes", "Construcciones"], cnae09: "4673", fam: [0.95, 0.85, 0.70, 0.45, 0.60]}
+  T02: {name: "Hardware store",               share: 0.30, p_sells: 0.33, size_mu: 1.05, value_fx: -0.60, word: ["Ferreteria", "Ferreteria Industrial"],      cnae09: "4752", fam: [0.70, 0.30, 0.40, 0.05, 0.45]}
+  T03: {name: "Tile & bathroom showroom",     share: 0.10, p_sells: 0.72, size_mu: 1.35, value_fx: -0.10, word: ["Ceramicas", "Azulejos", "Banos y Ceramica"], cnae09: "4673", fam: [0.98, 0.15, 0.20, 0.02, 0.35]}
+  T04: {name: "Paint & decor store",          share: 0.08, p_sells: 0.28, size_mu: 1.10, value_fx: -0.55, word: ["Pinturas", "Decoracion"],                   cnae09: "4752", fam: [0.30, 0.55, 0.25, 0.20, 0.40]}
+  T05: {name: "Insulation & drywall specialist", share: 0.04, p_sells: 0.88, size_mu: 1.70, value_fx: 0.45, word: ["Aislamientos", "Pladur y Aislamiento"], cnae09: "4673", fam: [0.30, 0.60, 0.40, 0.95, 0.55]}
+  T06: {name: "Home centre / DIY outlet",     share: 0.02, p_sells: 0.95, size_mu: 3.40, value_fx:  0.30, word: ["Bricolaje", "Brico Centro"],                cnae09: "4752", fam: [0.95, 0.70, 0.60, 0.20, 0.70]}
+  T07: {name: "General building wholesaler",  share: 0.08, p_sells: 0.55, size_mu: 2.10, value_fx:  0.20, word: ["Distribuciones", "Suministros"],             cnae09: "4690", fam: [0.70, 0.60, 0.55, 0.35, 0.45]}
+  T08: {name: "Other (timber, sanitary, glass)", share: 0.11, p_sells: 0.12, size_mu: 1.30, value_fx: -0.45, word: ["Maderas", "Saneamientos", "Cristaleria"], cnae09: "4613", fam: [0.40, 0.20, 0.30, 0.05, 0.30]}
+
+# Activity-code versions: the registry mixes CNAE-2009 and CNAE-2025 codes.
+# The mapping below is ILLUSTRATIVE (it mimics a version change, it is not the
+# official correspondence table).
+cnae_crosswalk:
+  "4673": "4683"
+  "4752": "4752"
+  "4690": "4690"
+  "4613": "4613"
+  "4674": "4684"
+share_new_codes: 0.40
+
+# Purchase-potential classes (annual purchases of the category, all suppliers).
+# value = EUR used for a company in the class (about the geometric mean of the band)
+classes:
+  0: {label: "0 - Does not sell",  lo: 0,      hi: 0,        value: 0}
+  1: {label: "1 - up to 20k",      lo: 1,      hi: 20000,    value: 8000}
+  2: {label: "2 - 20-50k",         lo: 20000,  hi: 50000,    value: 32000}
+  3: {label: "3 - 50-100k",        lo: 50000,  hi: 100000,   value: 71000}
+  4: {label: "4 - 100-500k",       lo: 100000, hi: 500000,   value: 224000}
+  5: {label: "5 - over 500k",      lo: 500000, hi: 1000000000000,   value: 750000}
+
+perimeter_min_employees: 2
+
+# Fictional brands. 'Altamira' is the client manufacturer.
+brands:
+  Altamira: {weight: 0.22, strong_in: ["ES5", "ES3"], has_locator: true}
+  Morteva:  {weight: 0.24, strong_in: ["ES1", "ES2"], has_locator: true}
+  Calixa:   {weight: 0.20, strong_in: ["ES6", "ES4"], has_locator: true}
+  Adhira:   {weight: 0.14, strong_in: ["ES5"],        has_locator: false}
+  Vendrel:  {weight: 0.10, strong_in: ["ES2", "ES4"], has_locator: true}
+  Ostrum:   {weight: 0.10, strong_in: ["ES6"],        has_locator: false}
+show_brands_from_class: 2   # brands are shown only for dealers of class >= 2
+
+survey:
+  n_interviews: 1100
+  class_noise: 0.10           # share of answers one class off
+
+model:
+  train_share: 0.65
+  random_state: 7
+
+# --- "Your growth" module (client: Altamira) ---------------------------------
+growth:
+  target_share_of_wallet: 0.60   # ambition on existing customers
+  reference_capture: 0.50       # share of the missing families' wallet won
+  conversion_share: 0.20         # share of a prospect's potential won if converted
+  large_dealer_min_class: 4
+  n_agents: 12

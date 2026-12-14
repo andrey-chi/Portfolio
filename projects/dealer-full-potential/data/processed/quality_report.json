@@ -1,0 +1,127 @@
+{
+  "pipeline": {
+    "perimeter": 8930,
+    "excluded": 1070,
+    "n_yes": 3555,
+    "true_sellers_in_yes": 0.978,
+    "n_no": 598,
+    "true_sellers_in_no": 0.135,
+    "n_unknown": 4777,
+    "true_sellers_in_unknown": 0.344,
+    "base_rate": 0.582,
+    "type_accuracy": 0.909,
+    "locator_entries": 3857,
+    "locator_matched": 3430,
+    "locator_match_precision": 1.0,
+    "by_channel": {
+      "store locator": {
+        "n": 1849,
+        "true_sellers": 1.0
+      },
+      "website keywords": {
+        "n": 810,
+        "true_sellers": 0.905
+      },
+      "store locator + website": {
+        "n": 896,
+        "true_sellers": 1.0
+      },
+      "website (no sector words)": {
+        "n": 598,
+        "true_sellers": 0.135
+      }
+    }
+  },
+  "model": {
+    "n_perimeter": 8930,
+    "n_labelled": 2495,
+    "n_train": 1621,
+    "n_validation": 874,
+    "stage1_train": 706,
+    "stage1_validation": 370,
+    "stage1_auc_full": 0.879,
+    "stage1_auc_structural only": 0.754,
+    "stage1_accuracy": 0.824,
+    "stage2_exact_full": 0.438,
+    "stage2_within1_full": 0.869,
+    "stage2_exact_structural only": 0.461,
+    "stage2_within1_structural only": 0.869,
+    "stage2_confusion": [
+      [
+        103,
+        58,
+        16,
+        5,
+        0
+      ],
+      [
+        50,
+        76,
+        38,
+        21,
+        0
+      ],
+      [
+        17,
+        36,
+        34,
+        47,
+        1
+      ],
+      [
+        5,
+        18,
+        49,
+        91,
+        8
+      ],
+      [
+        0,
+        1,
+        8,
+        17,
+        4
+      ]
+    ],
+    "true_market_eur_m": 434.6,
+    "estimated_market_eur_m": 455.7,
+    "class_exact_all": 0.683,
+    "class_within1_all": 0.904,
+    "pyramid": {
+      "0": {
+        "estimated": 3733,
+        "true": 3730
+      },
+      "1": {
+        "estimated": 1458,
+        "true": 1427
+      },
+      "2": {
+        "estimated": 1523,
+        "true": 1484
+      },
+      "3": {
+        "estimated": 1056,
+        "true": 1111
+      },
+      "4": {
+        "estimated": 1058,
+        "true": 1097
+      },
+      "5": {
+        "estimated": 102,
+        "true": 81
+      }
+    },
+    "stage1_top_features": {
+      "in_locator": 0.2069,
+      "kw_strong": 0.0719,
+      "type_T01": 0.0391,
+      "type_T08": 0.0242,
+      "site_read": 0.0166,
+      "type_T03": 0.008,
+      "kw_ambiguous_counted": 0.0059,
+      "type_T02": 0.0045
+    }
+  }
+}

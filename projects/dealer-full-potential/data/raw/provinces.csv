@@ -1,0 +1,51 @@
+province_id,province,region_id,region,area_id,area,construction_index,lon,lat
+ES111,A Coruña,ES11,Galicia,ES1,Northwest,100.0,-8.4665,43.1247
+ES112,Lugo,ES11,Galicia,ES1,Northwest,94.1,-7.4491,43.0114
+ES113,Ourense,ES11,Galicia,ES1,Northwest,90.5,-7.5925,42.1953
+ES114,Pontevedra,ES11,Galicia,ES1,Northwest,101.3,-8.4557,42.4381
+ES120,Asturias,ES12,Principado de Asturias,ES1,Northwest,89.7,-5.9979,43.2916
+ES130,Cantabria,ES13,Cantabria,ES1,Northwest,111.4,-4.0356,43.1973
+ES211,Araba/Álava,ES21,País Vasco,ES2,Northeast,102.3,-2.7193,42.827
+ES212,Gipuzkoa,ES21,País Vasco,ES2,Northeast,99.4,-2.1955,43.1451
+ES213,Bizkaia,ES21,País Vasco,ES2,Northeast,85.6,-2.8556,43.2395
+ES220,Navarra,ES22,Comunidad Foral de Navarra,ES2,Northeast,65.8,-1.6467,42.6658
+ES230,La Rioja,ES23,La Rioja,ES2,Northeast,66.7,-2.5209,42.2753
+ES241,Huesca,ES24,Aragón,ES2,Northeast,75.7,-0.0729,42.2051
+ES242,Teruel,ES24,Aragón,ES2,Northeast,103.5,-0.8167,40.6611
+ES243,Zaragoza,ES24,Aragón,ES2,Northeast,66.1,-1.0627,41.62
+ES300,Madrid,ES30,Comunidad de Madrid,ES3,Madrid,113.8,-3.7166,40.4955
+ES411,Ávila,ES41,Castilla y León,ES4,Centre,71.4,-4.9479,40.5727
+ES412,Burgos,ES41,Castilla y León,ES4,Centre,80.6,-3.5848,42.3677
+ES413,León,ES41,Castilla y León,ES4,Centre,126.3,-5.8401,42.6204
+ES414,Palencia,ES41,Castilla y León,ES4,Centre,99.3,-4.5348,42.3703
+ES415,Salamanca,ES41,Castilla y León,ES4,Centre,88.0,-6.0664,40.8062
+ES416,Segovia,ES41,Castilla y León,ES4,Centre,102.5,-4.0532,41.1701
+ES417,Soria,ES41,Castilla y León,ES4,Centre,76.4,-2.5857,41.6207
+ES418,Valladolid,ES41,Castilla y León,ES4,Centre,134.8,-4.8482,41.6337
+ES419,Zamora,ES41,Castilla y León,ES4,Centre,120.8,-5.9817,41.7292
+ES421,Albacete,ES42,Castilla-La Mancha,ES4,Centre,86.8,-1.9816,38.8249
+ES422,Ciudad Real,ES42,Castilla-La Mancha,ES4,Centre,118.3,-3.8278,38.9252
+ES423,Cuenca,ES42,Castilla-La Mancha,ES4,Centre,101.7,-2.1949,39.8941
+ES424,Guadalajara,ES42,Castilla-La Mancha,ES4,Centre,95.9,-2.6254,40.8129
+ES425,Toledo,ES42,Castilla-La Mancha,ES4,Centre,98.5,-4.1522,39.7944
+ES431,Badajoz,ES43,Extremadura,ES4,Centre,137.2,-6.1418,38.7104
+ES432,Cáceres,ES43,Extremadura,ES4,Centre,104.6,-6.1608,39.7119
+ES511,Barcelona,ES51,Cataluña,ES5,East,118.3,1.9851,41.728
+ES512,Girona,ES51,Cataluña,ES5,East,88.0,2.6701,42.131
+ES513,Lleida,ES51,Cataluña,ES5,East,121.9,1.0495,42.0446
+ES514,Tarragona,ES51,Cataluña,ES5,East,74.7,0.8205,41.0884
+ES521,Alicante/Alacant,ES52,Comunitat Valenciana,ES5,East,132.6,-0.569,38.4791
+ES522,Castellón/Castelló,ES52,Comunitat Valenciana,ES5,East,90.3,-0.1463,40.2397
+ES523,Valencia/València,ES52,Comunitat Valenciana,ES5,East,151.6,-0.8002,39.3684
+ES531,Eivissa y Formentera,ES53,Illes Balears,ES5,East,93.1,1.4161,38.947
+ES532,Mallorca,ES53,Illes Balears,ES5,East,108.8,2.9585,39.6118
+ES533,Menorca,ES53,Illes Balears,ES5,East,91.0,4.0752,39.9631
+ES611,Almería,ES61,Andalucía,ES6,South,108.1,-2.3431,37.194
+ES612,Cádiz,ES61,Andalucía,ES6,South,95.8,-5.7581,36.5521
+ES613,Córdoba,ES61,Andalucía,ES6,South,99.7,-4.8111,37.9934
+ES614,Granada,ES61,Andalucía,ES6,South,129.2,-3.2646,37.3154
+ES615,Huelva,ES61,Andalucía,ES6,South,99.5,-6.8301,37.5756
+ES616,Jaén,ES61,Andalucía,ES6,South,92.8,-3.44,38.0191
+ES617,Málaga,ES61,Andalucía,ES6,South,114.9,-4.7265,36.8117
+ES618,Sevilla,ES61,Andalucía,ES6,South,86.6,-5.684,37.434
+ES620,Murcia,ES62,Región de Murcia,ES6,South,79.3,-1.4848,38.0001
